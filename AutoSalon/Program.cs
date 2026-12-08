@@ -67,7 +67,46 @@ namespace AutoSalon
             Console.WriteLine("  8. Чи проданий (bool)");
             Console.WriteLine("Підсумкова величина: середня ціна за марками та кількість авто, проданих за місяць.");
         }
+        
+        // Пункт 2: табулювання вартості авто в кредит залежно від тривалості
+        static void ShowTabulationTable()
+        {
+            Console.WriteLine("Табулювання повної вартості авто у кредит (тис. $) залежно від терміну (років).");
+            Console.WriteLine();
 
+            Console.Write("Введіть початковий термін у роках (наприклад, 0,5): ");
+            if (!double.TryParse(Console.ReadLine(), out double from) || from <= 0)
+            {
+                Console.WriteLine("Помилка: початковий термін має бути додатним числом.");
+                return;
+            }
+
+            Console.Write("Введіть кінцевий термін у роках (наприклад, 4,5): ");
+            if (!double.TryParse(Console.ReadLine(), out double to) || to < from)
+            {
+                Console.WriteLine("Помилка: кінцевий термін має бути числом, не меншим за початковий.");
+                return;
+            }
+
+            Console.Write("Введіть крок у роках (наприклад, 0,5): ");
+            if (!double.TryParse(Console.ReadLine(), out double step) || step <= 0)
+            {
+                Console.WriteLine("Помилка: крок має бути додатним числом (нуль або від'ємне значення неприпустимі).");
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine($"{"Термін, р.",12}{"Вартість, тис. $",20}");
+
+            // Запас 1e-9 компенсує похибку дробових обчислень, щоб не зник останній рядок
+            for (double t = from; t <= to + 1e-9; t += step)
+            {
+                // Базова ціна авто 25 тис. $ + переплата залежно від тривалості терміну
+                double totalCost = 25.0 + 1.8 * t + 0.5 * Math.Sqrt(t);
+                Console.WriteLine($"{t,12:F2}{totalCost,20:F2}");
+            }
+        }
+        
         // Пауза перед поверненням у меню та очищення екрана
         static void Pause()
         {
