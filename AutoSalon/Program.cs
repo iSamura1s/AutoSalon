@@ -19,8 +19,8 @@ namespace AutoSalon
                 switch (choice)
                 {
                     case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowTabulationTable(); Pause(); break;
-                    case "3": ShowSalesTable(); Pause(); break;
+                    case "2": RunTabulation(); Pause(); break;
+                    case "3": RunSalesTable(); Pause(); break;
                     case "0": Console.WriteLine("До побачення."); running = false; break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -55,8 +55,8 @@ namespace AutoSalon
             Console.WriteLine("Підсумкова величина: середня ціна за марками та кількість авто, проданих за місяць.");
         }
         
-        // Пункт 2: табулювання вартості авто в кредит залежно від тривалості
-        static void ShowTabulationTable()
+        // Зчитування меж і запуск табулювання
+        static void RunTabulation()
         {
             Console.WriteLine("Табулювання повної вартості авто у кредит (тис. $) залежно від терміну (років).");
             Console.WriteLine();
@@ -82,20 +82,36 @@ namespace AutoSalon
                 return;
             }
 
+            PrintTabulationTable(from, to, step);
+        }
+
+        // Табулювання функції з трьома параметрами: початок, кінець і крок
+        static void PrintTabulationTable(double from, double to, double step)
+        {
+            if (step <= 0 || to < from)
+            {
+                Console.WriteLine("Помилка: некоректні межі або крок табулювання.");
+                return;
+            }
+
             Console.WriteLine();
             Console.WriteLine($"{"Термін, р.",12}{"Вартість, тис. $",20}");
 
-            // Запас 1e-9 компенсує похибку дробових обчислень, щоб не зник останній рядок
             for (double t = from; t <= to + 1e-9; t += step)
             {
-                // Базова ціна авто 25 тис. $ + переплата залежно від тривалості терміну
-                double totalCost = 25.0 + 1.8 * t + 0.5 * Math.Sqrt(t);
+                double totalCost = CalculateCreditCost(25.0, t);
                 Console.WriteLine($"{t,12:F2}{totalCost,20:F2}");
             }
         }
-        
-        // Пункт 3: таблиця з двома входами (моделі × місяці) з підсумками по рядках і стовпцях
-        static void ShowSalesTable()
+
+        // Обчислення повної вартості авто в кредит (лише повертає значення)
+        static double CalculateCreditCost(double basePrice, double years)
+        {
+            return basePrice + 1.8 * years + 0.5 * Math.Sqrt(years);
+        }
+
+        // Зчитування розмірів і запуск таблиці продажів
+        static void RunSalesTable()
         {
             Console.Write("Введіть кількість моделей (рядків): ");
             if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
@@ -111,13 +127,23 @@ namespace AutoSalon
                 return;
             }
 
+            PrintSalesTable(rows, cols);
+        }
+
+        // Побудова таблиці з двома входами (моделі × місяці)
+        static void PrintSalesTable(int rows, int cols)
+        {
+            if (rows <= 0 || cols <= 0)
+            {
+                Console.WriteLine("Помилка: кількість рядків і стовпців має бути більшою за нуль.");
+                return;
+            }
+
             Console.WriteLine();
 
-            // Фіксований масив для підрахунку суми продажів по кожному місяцю
             int[] colSums = new int[cols];
             int grandTotal = 0;
 
-            // Шапка таблиці зі зсувом на ширину першого стовпця
             Console.Write($"{"Модель \\ Міс",-14}");
             for (int col = 1; col <= cols; col++)
             {
@@ -125,19 +151,14 @@ namespace AutoSalon
             }
             Console.WriteLine($"{"Разом",10}");
 
-            // Зовнішній цикл - моделі з довідника (рядки)
             for (int row = 1; row <= rows; row++)
             {
-                // Лічильник підсумку рядка оголошуємо всередині зовнішнього циклу,
-                // щоб для кожної моделі підсумок рахувався з нуля
                 int rowSum = 0;
-
                 Console.Write($"{"Модель " + row,-14}");
 
-                // Внутрішній цикл - місяці (стовпці)
                 for (int col = 1; col <= cols; col++)
                 {
-                    int sold = row * 2 + col;
+                    int sold = CalculateMonthlySales(row, col);
                     Console.Write($"{sold,8}");
 
                     rowSum += sold;
@@ -148,13 +169,18 @@ namespace AutoSalon
                 Console.WriteLine($"{rowSum,10}");
             }
 
-            // Нижній рядок підсумків по стовпцях і загальний підсумок
             Console.Write($"{"Підсумок",-14}");
             for (int col = 0; col < cols; col++)
             {
                 Console.Write($"{colSums[col],8}");
             }
             Console.WriteLine($"{grandTotal,10}");
+        }
+
+        // Обчислення кількості продажів для моделі за конкретний місяць
+        static int CalculateMonthlySales(int modelNumber, int monthNumber)
+        {
+            return modelNumber * 2 + monthNumber;
         }
         
         // Пауза перед поверненням у меню та очищення екрана
