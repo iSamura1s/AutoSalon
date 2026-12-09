@@ -61,26 +61,9 @@ namespace AutoSalon
             Console.WriteLine("Табулювання повної вартості авто у кредит (тис. $) залежно від терміну (років).");
             Console.WriteLine();
 
-            Console.Write("Введіть початковий термін у роках (наприклад, 0,5): ");
-            if (!double.TryParse(Console.ReadLine(), out double from) || from <= 0)
-            {
-                Console.WriteLine("Помилка: початковий термін має бути додатним числом.");
-                return;
-            }
-
-            Console.Write("Введіть кінцевий термін у роках (наприклад, 4,5): ");
-            if (!double.TryParse(Console.ReadLine(), out double to) || to < from)
-            {
-                Console.WriteLine("Помилка: кінцевий термін має бути числом, не меншим за початковий.");
-                return;
-            }
-
-            Console.Write("Введіть крок у роках (наприклад, 0,5): ");
-            if (!double.TryParse(Console.ReadLine(), out double step) || step <= 0)
-            {
-                Console.WriteLine("Помилка: крок має бути додатним числом (нуль або від'ємне значення неприпустимі).");
-                return;
-            }
+            double from = ReadDouble("Введіть початковий термін у роках (наприклад, 0,5): ", 0.1, 30.0);
+            double to = ReadDouble("Введіть кінцевий термін у роках (наприклад, 4,5): ", from, 50.0);
+            double step = ReadDouble("Введіть крок у роках (наприклад, 0,5): ", 0.05, to);
 
             PrintTabulationTable(from, to, step);
         }
@@ -113,19 +96,8 @@ namespace AutoSalon
         // Зчитування розмірів і запуск таблиці продажів
         static void RunSalesTable()
         {
-            Console.Write("Введіть кількість моделей (рядків): ");
-            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
-            {
-                Console.WriteLine("Помилка: кількість рядків має бути цілим числом більшим за нуль.");
-                return;
-            }
-
-            Console.Write("Введіть кількість місяців (стовпців): ");
-            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
-            {
-                Console.WriteLine("Помилка: кількість стовпців має бути цілим числом більшим за нуль.");
-                return;
-            }
+            int rows = ReadInt("Введіть кількість моделей (рядків): ", 1, 50);
+            int cols = ReadInt("Введіть кількість місяців (стовпців): ", 1, 24);
 
             PrintSalesTable(rows, cols);
         }
@@ -181,6 +153,53 @@ namespace AutoSalon
         static int CalculateMonthlySales(int modelNumber, int monthNumber)
         {
             return modelNumber * 2 + monthNumber;
+        }
+        // Зчитування дробового числа в заданих межах із повторним запитом при помилці
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = Console.ReadLine();
+
+                if (!double.TryParse(input, out double value))
+                {
+                    Console.WriteLine("Помилка: введіть коректне число.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути в межах від {min:F2} до {max:F2}.");
+                    continue;
+                }
+
+                return value;
+            }
+        }
+
+        // Зчитування цілого числа в заданих межах із повторним запитом при помилці
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = Console.ReadLine();
+
+                if (!int.TryParse(input, out int value))
+                {
+                    Console.WriteLine("Помилка: введіть коректне ціле число.");
+                    continue;
+                }
+                
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути в межах від {min} до {max}.");
+                    continue;
+                }
+                
+                return value;
+            }
         }
         
         // Пауза перед поверненням у меню та очищення екрана
