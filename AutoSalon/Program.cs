@@ -7,49 +7,36 @@ namespace AutoSalon
     {
         static void Main(string[] args)
         {
-            // Встановлення UTF-8
             Console.OutputEncoding = Encoding.UTF8;
             bool running = true;
 
-            // Головний цикл меню: програма працює, доки користувач не обере вихід
             while (running)
             {
-                Console.WriteLine("--- Автосалон ---");
-                Console.WriteLine("1 - про програму");
-                Console.WriteLine("2 - таблиця вартості кредитування авто за тривалістю");
-                Console.WriteLine("3 - продажі моделей за місяцями");
-                Console.WriteLine("0 - вихід");
-                Console.Write("Ваш вибір: ");
-
+                ShowMenu();
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-                    case "2":
-                        ShowTabulationTable();
-                        Pause();
-                        break;
-                    case "3":
-                        ShowSalesTable();
-                        Pause();
-                        break;
-                    case "0":
-                        running = false;
-                        Console.WriteLine("До побачення.");
-                        break;
-                    default:
-                        Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
-                        Pause();
-                        break;
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": ShowTabulationTable(); Pause(); break;
+                    case "3": ShowSalesTable(); Pause(); break;
+                    case "0": Console.WriteLine("До побачення."); running = false; break;
+                    default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
             }
         }
-
+        // Виведення головного меню застосунку
+        static void ShowMenu()
+        {
+            Console.WriteLine("--- Автосалон ---");
+            Console.WriteLine("1 - про програму");
+            Console.WriteLine("2 - таблиця вартості кредитування авто за тривалістю");
+            Console.WriteLine("3 - продажі моделей за місяцями");
+            Console.WriteLine("0 - вихід");
+            Console.Write("Ваш вибір: ");
+        }
+        
         // Пункт 1: довідка про тему, сутності, поля та підсумкову величину
         static void ShowAbout()
         {
