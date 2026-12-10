@@ -31,6 +31,23 @@ namespace AutoSalon
                         Pause();
                         break;
                     case "5": PrintValues(prices, count); Pause(); break;
+                    case "6":
+                        if (count == 0)
+                        {
+                            Console.WriteLine("Список порожній. Немає даних для статистики.");
+                        }
+                        else
+                        {
+                            Statistics(prices, count, out double sum, out double average);
+                            FindMax(prices, count, out double maxPrice, out int maxNumber);
+                            Console.WriteLine($"Усього записів: {count}");
+                            Console.WriteLine($"Сума: {sum:F2} тис. $");
+                            Console.WriteLine($"Середня ціна: {average:F2} тис. $");
+                            Console.WriteLine($"Найдорожче авто: №{maxNumber} — {maxPrice:F2} тис. $");
+                        }
+                        Pause();
+                        break;
+                    case "7": RunValueVsReferenceDemo(); Pause(); break;
                     case "0": Console.WriteLine("До побачення."); running = false; break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -45,6 +62,8 @@ namespace AutoSalon
             Console.WriteLine("3 - продажі моделей за місяцями");
             Console.WriteLine("4 - додати ціну авто");
             Console.WriteLine("5 - показати список цін");
+            Console.WriteLine("6 - показати статистику");
+            Console.WriteLine("7 - дослід: значиме і посилальне");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -241,7 +260,64 @@ namespace AutoSalon
                 Console.WriteLine($"{i + 1,4}{values[i],16:F2}");
             }
         }
-        
+        static void Statistics(double[] values, int count, out double sum, out double average)
+        {
+            sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+
+            average = count > 0 ? sum / count : 0;
+        }
+
+        static void FindMax(double[] values, int count, out double maxValue, out int maxNumber)
+        {
+            if (count <= 0)
+            {
+                maxValue = 0;
+                maxNumber = 0;
+                return;
+            }
+
+            maxValue = values[0];
+            maxNumber = 1;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (values[i] > maxValue)
+                {
+                    maxValue = values[i];
+                    maxNumber = i + 1;
+                }
+            }
+        }
+
+        static void TryChangeInt(int value)
+        {
+            value = value + 100;
+        }
+
+        static void ChangeArrayElement(int[] values)
+        {
+            values[0] = values[0] + 100;
+        }
+
+        static void RunValueVsReferenceDemo()
+        {
+            int price = 50;
+            int[] pricesDemo = { 50, 70, 90 };
+
+            Console.WriteLine("--- Дослід: значимий і посилальний типи ---");
+            Console.WriteLine($"До виклику TryChangeInt: price = {price}");
+            TryChangeInt(price);
+            Console.WriteLine($"Після виклику TryChangeInt: price = {price} (не змінилося)");
+
+            Console.WriteLine();
+            Console.WriteLine($"До виклику ChangeArrayElement: pricesDemo[0] = {pricesDemo[0]}");
+            ChangeArrayElement(pricesDemo);
+            Console.WriteLine($"Після виклику ChangeArrayElement: pricesDemo[0] = {pricesDemo[0]} (змінилося)");
+        }
         // Пауза перед поверненням у меню та очищення екрана
         static void Pause()
         {
