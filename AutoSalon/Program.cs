@@ -7,7 +7,8 @@ namespace AutoSalon
     {
         static void Main(string[] args)
         {
-            Console.OutputEncoding = Encoding.UTF8;
+            Console.OutputEncoding = Encoding.UTF8; 
+            Console.InputEncoding = Encoding.UTF8;
             bool running = true;
 
             const int Capacity = 100;
