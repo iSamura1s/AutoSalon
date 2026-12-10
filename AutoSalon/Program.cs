@@ -9,7 +9,10 @@ namespace AutoSalon
         {
             Console.OutputEncoding = Encoding.UTF8;
             bool running = true;
-
+            const int Capacity = 100;
+            double[] prices = new double[Capacity];
+            int count = 0;
+            
             while (running)
             {
                 ShowMenu();
@@ -21,6 +24,13 @@ namespace AutoSalon
                     case "1": ShowAbout(); Pause(); break;
                     case "2": RunTabulation(); Pause(); break;
                     case "3": RunSalesTable(); Pause(); break;
+                    case "4":
+                        double newPrice = ReadDouble("Введіть ціну авто (тис. $): ", 0.1, 10000.0);
+                        AddValue(prices, ref count, newPrice, Capacity);
+                        Console.WriteLine($"Кількість записів: {count}");
+                        Pause();
+                        break;
+                    case "5": PrintValues(prices, count); Pause(); break;
                     case "0": Console.WriteLine("До побачення."); running = false; break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -33,6 +43,8 @@ namespace AutoSalon
             Console.WriteLine("1 - про програму");
             Console.WriteLine("2 - таблиця вартості кредитування авто за тривалістю");
             Console.WriteLine("3 - продажі моделей за місяцями");
+            Console.WriteLine("4 - додати ціну авто");
+            Console.WriteLine("5 - показати список цін");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -199,6 +211,34 @@ namespace AutoSalon
                 }
                 
                 return value;
+            }
+        }
+        
+        static void AddValue(double[] values, ref int count, double newValue, int capacity)
+        {
+            if (count == capacity)
+            {
+                Console.WriteLine("Місця більше немає.");
+                return;
+            }
+
+            values[count] = newValue;
+            count++;
+            Console.WriteLine("Ціну додано.");
+        }
+
+        static void PrintValues(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Список цін порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",4}{"Ціна, тис. $",16}");
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,4}{values[i],16:F2}");
             }
         }
         
