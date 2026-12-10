@@ -32,7 +32,7 @@ namespace AutoSalon
 
                 switch (choice)
                 {
-                    case "1": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                    case "1": ShowAllCars(ids, vins, brands, modelIds, years, mileages, colors, prices, isSold, count); Pause(); break;
                     case "2": AddCar(ids, vins, brands, modelIds, years, mileages, colors, prices, isSold, ref count, ref nextId, Capacity); Pause(); break;
                     case "3": Console.WriteLine("Поки не зроблено."); Pause(); break;
                     case "4": Console.WriteLine("Поки не зроблено."); Pause(); break;
@@ -222,6 +222,59 @@ namespace AutoSalon
             }
 
             Console.WriteLine($"Додано {added} тестових записів.");
+        }
+        
+        // Виведення всіх записів таблицею та підсумкової величини теми під нею
+        static void ShowAllCars(
+            int[] ids, string[] vins, string[] brands, int[] modelIds,
+            int[] years, int[] mileages, string[] colors, double[] prices, bool[] isSold,
+            int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Записів поки немає.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",4} {"VIN",-19} {"Марка",-12} {"Код",4} {"Рік",5} {"Пробіг",9} {"Колір",-12} {"Ціна, $",11} {"Продано",8}");
+
+            for (int i = 0; i < count; i++)
+            {
+                string soldText = isSold[i] ? "так" : "ні";
+                Console.WriteLine($"{ids[i],4} {vins[i],-19} {brands[i],-12} {modelIds[i],4} {years[i],5} {mileages[i],9} {colors[i],-12} {prices[i],11:F2} {soldText,8}");
+            }
+
+            double avgPrice = CalculateAveragePrice(prices, count);
+            int soldCount = CountSoldCars(isSold, count);
+
+            Console.WriteLine($"\nЗаписів: {count}.");
+            Console.WriteLine($"Середня ціна авто: {avgPrice:F2} $. Продано авто: {soldCount}.");
+        }
+
+        // Обчислення середньої ціни всіх авто (захист від ділення на нуль при count == 0)
+        static double CalculateAveragePrice(double[] prices, int count)
+        {
+            if (count == 0) return 0;
+
+            double sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += prices[i];
+            }
+
+            return sum / count;
+        }
+
+        // Підрахунок кількості проданих автомобілів
+        static int CountSoldCars(bool[] isSold, int count)
+        {
+            int soldCount = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (isSold[i]) soldCount++;
+            }
+
+            return soldCount;
         }
         
         // Пауза перед поверненням у меню та очищення екрана
