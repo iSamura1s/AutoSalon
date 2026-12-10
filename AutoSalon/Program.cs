@@ -48,6 +48,19 @@ namespace AutoSalon
                         Pause();
                         break;
                     case "7": RunValueVsReferenceDemo(); Pause(); break;
+                    case "8":
+                        if (count == 0)
+                        {
+                            Console.WriteLine("Список порожній, видаляти нічого.");
+                        }
+                        else
+                        {
+                            PrintValues(prices, count);
+                            int number = ReadInt("Введіть номер запису для видалення: ", 1, count);
+                            RemoveAt(prices, ref count, number - 1);
+                        }
+                        Pause();
+                        break;
                     case "0": Console.WriteLine("До побачення."); running = false; break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -64,6 +77,7 @@ namespace AutoSalon
             Console.WriteLine("5 - показати список цін");
             Console.WriteLine("6 - показати статистику");
             Console.WriteLine("7 - дослід: значиме і посилальне");
+            Console.WriteLine("8 - видалити ціну за номером");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -318,6 +332,24 @@ namespace AutoSalon
             ChangeArrayElement(pricesDemo);
             Console.WriteLine($"Після виклику ChangeArrayElement: pricesDemo[0] = {pricesDemo[0]} (змінилося)");
         }
+        
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 0 || index >= count)
+            {
+                Console.WriteLine("Помилка: некоректний номер елемента.");
+                return;
+            }
+
+            for (int i = index; i < count - 1; i++)
+            {
+                values[i] = values[i + 1];
+            }
+
+            count--;
+            Console.WriteLine("Запис видалено.");
+        }
+        
         // Пауза перед поверненням у меню та очищення екрана
         static void Pause()
         {
