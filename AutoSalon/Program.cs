@@ -33,12 +33,12 @@ namespace AutoSalon
                 switch (choice)
                 {
                     case "1": Console.WriteLine("Поки не зроблено."); Pause(); break;
-                    case "2": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                    case "2": AddCar(ids, vins, brands, modelIds, years, mileages, colors, prices, isSold, ref count, ref nextId, Capacity); Pause(); break;
                     case "3": Console.WriteLine("Поки не зроблено."); Pause(); break;
                     case "4": Console.WriteLine("Поки не зроблено."); Pause(); break;
                     case "5": Console.WriteLine("Поки не зроблено."); Pause(); break;
                     case "6": Console.WriteLine("Поки не зроблено."); Pause(); break;
-                    case "7": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                    case "7": SeedDemoCars(ids, vins, brands, modelIds, years, mileages, colors, prices, isSold, ref count, ref nextId, Capacity); Pause(); break;
                     case "0": Console.WriteLine("До побачення."); running = false; break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -145,6 +145,85 @@ namespace AutoSalon
             }
         }
 
+        // Додавання нового автомобіля: спершу перевірка заповненості, збір полів, потім запис
+        static void AddCar(
+            int[] ids, string[] vins, string[] brands, int[] modelIds,
+            int[] years, int[] mileages, string[] colors, double[] prices, bool[] isSold,
+            ref int count, ref int nextId, int capacity)
+        {
+            if (count == capacity)
+            {
+                Console.WriteLine("Сховище заповнене, видаліть щось зайве.");
+                return;
+            }
+
+            string vin = ReadText("VIN-код: ");
+            string brand = ReadText("Марка: ");
+            int modelId = ReadInt("Код моделі з довідника (1-20): ", 1, 20);
+            int year = ReadInt($"Рік випуску (1900-{DateTime.Now.Year}): ", 1900, DateTime.Now.Year);
+            int mileage = ReadInt("Пробіг (км): ", 0, 2000000);
+            string color = ReadText("Колір: ");
+            double price = ReadDouble("Ціна ($): ", 100, 10000000);
+            bool sold = ReadBool("Чи проданий (так/ні): ");
+
+            ids[count] = nextId;
+            vins[count] = vin;
+            brands[count] = brand;
+            modelIds[count] = modelId;
+            years[count] = year;
+            mileages[count] = mileage;
+            colors[count] = color;
+            prices[count] = price;
+            isSold[count] = sold;
+
+            count++;
+            nextId++;
+
+            Console.WriteLine($"Додано автомобіль №{ids[count - 1]}.");
+        }
+
+        // Заповнення сховища 6 готовими записами без ручного введення
+        static void SeedDemoCars(
+            int[] ids, string[] vins, string[] brands, int[] modelIds,
+            int[] years, int[] mileages, string[] colors, double[] prices, bool[] isSold,
+            ref int count, ref int nextId, int capacity)
+        {
+            string[] demoVins = { "1HGBH41JXMN109186", "WBA3A5C50DF354812", "WAUZZZ8K9BA012345", "WVWZZZ1KZAW098765", "TMBJJ7NE6J0123456", "WDD2050401R123456" };
+            string[] demoBrands = { "Toyota", "BMW", "Audi", "Volkswagen", "Skoda", "Mercedes" };
+            int[] demoModels = { 1, 2, 3, 4, 5, 6 };
+            int[] demoYears = { 2021, 2020, 2019, 2022, 2021, 2023 };
+            int[] demoMileages = { 35000, 62000, 78000, 18000, 41000, 12000 };
+            string[] demoColors = { "Білий", "Чорний", "Сірий", "Синій", "Червоний", "Сріблястий" };
+            double[] demoPrices = { 24500, 31000, 27800, 22900, 19500, 46000 };
+            bool[] demoSold = { false, true, false, true, false, true };
+
+            int added = 0;
+            for (int i = 0; i < demoVins.Length; i++)
+            {
+                if (count == capacity)
+                {
+                    Console.WriteLine($"Сховище заповнене (додано {added} із {demoVins.Length}).");
+                    return;
+                }
+
+                ids[count] = nextId;
+                vins[count] = demoVins[i];
+                brands[count] = demoBrands[i];
+                modelIds[count] = demoModels[i];
+                years[count] = demoYears[i];
+                mileages[count] = demoMileages[i];
+                colors[count] = demoColors[i];
+                prices[count] = demoPrices[i];
+                isSold[count] = demoSold[i];
+
+                count++;
+                nextId++;
+                added++;
+            }
+
+            Console.WriteLine($"Додано {added} тестових записів.");
+        }
+        
         // Пауза перед поверненням у меню та очищення екрана
         static void Pause()
         {
